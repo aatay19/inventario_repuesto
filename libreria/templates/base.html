@@ -91,14 +91,14 @@
 // Abrir/cerrar submenus
 document.addEventListener("DOMContentLoaded", function () {
     // Seleccionar todos los toggles
-    const dropdownToggles = document.querySelectorAll(".dropdown-toggle");
+    const dropdownToggles = document.querySelectorAll(".submenu-toggle");
 
     // 🔥 Al cargar la página, FORZAR que TODOS estén cerrados
     dropdownToggles.forEach(toggle => {
         toggle.classList.remove("open");
-        let menu = toggle.nextElementSibling;
+        let menu = toggle.closest('.nav-item').querySelector('.submenu');
 
-        if (menu && menu.classList.contains("submenu")) {
+        if (menu) {
             menu.style.display = "none"; // menú cerrado por defecto
         }
     });
@@ -107,13 +107,14 @@ document.addEventListener("DOMContentLoaded", function () {
     dropdownToggles.forEach(toggle => {
         toggle.addEventListener("click", function (e) {
             e.preventDefault();
+            e.stopPropagation();
 
             // Cerrar cualquier otro menú que esté abierto
             dropdownToggles.forEach(otherToggle => {
                 if (otherToggle !== toggle) {
                     otherToggle.classList.remove("open");
-                    let otherMenu = otherToggle.nextElementSibling;
-                    if (otherMenu && otherMenu.classList.contains("submenu")) {
+                    let otherMenu = otherToggle.closest('.nav-item').querySelector('.submenu');
+                    if (otherMenu) {
                         otherMenu.style.display = "none";
                     }
                 }
@@ -122,9 +123,9 @@ document.addEventListener("DOMContentLoaded", function () {
             // Alternar el menú clicado
             toggle.classList.toggle("open");
 
-            let submenu = toggle.nextElementSibling;
+            let submenu = toggle.closest('.nav-item').querySelector('.submenu');
 
-            if (submenu && submenu.classList.contains("submenu")) {
+            if (submenu) {
                 submenu.style.display = toggle.classList.contains("open")
                     ? "block"
                     : "none";

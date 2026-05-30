@@ -7,16 +7,20 @@
     <ul class="nav flex-column">
         <!-- Dashboard -->
         <li class="nav-item mb-2">
-            <a class="nav-link d-flex align-items-center {% if request.resolver_match.url_name == 'index' %}active{% endif %}" href="{% url 'index' %}">
+            <a class="nav-link d-flex align-items-center {% if request.resolver_match.url_name == 'index' %}active{% endif %}"
+                href="{% url 'index' %}">
                 <i class="bi bi-speedometer2 me-2"></i> Dashboard
             </a>
         </li>
 
         <!-- PRODUCTOS -->
         <li class="nav-item mb-2">
-            <a class="nav-link d-flex align-items-center justify-content-between dropdown-toggle" href="#">
-                <span><i class="bi bi-box-seam me-2"></i> Inventario</span>
-            </a>
+            <div class="nav-link d-flex align-items-stretch justify-content-between p-0 {% if 'inventario' in request.resolver_match.url_name %}active{% endif %}">
+                <a class="text-decoration-none flex-grow-1 px-3 py-2 text-reset d-flex align-items-center" href="{% url 'inventario.index' %}">
+                    <span><i class="bi bi-box-seam me-2"></i> Inventario</span>
+                </a>
+                <div class="px-3 d-flex align-items-center submenu-toggle dropdown-toggle" style="cursor: pointer;"></div>
+            </div>
             <ul class="submenu list-unstyled ms-4">
                 <li><a class="nav-link small" href="{% url 'inventario.index' %}">➤ Lista de Productos</a></li>
                 {% if user.rol == 'ADMIN' or user.rol == 'BODEGUERO' %}
@@ -27,9 +31,12 @@
 
         <!-- CATEGORÍAS -->
         <li class="nav-item mb-2">
-            <a class="nav-link d-flex align-items-center justify-content-between dropdown-toggle" href="#">
-                <span><i class="bi bi-tags me-2"></i> Categorías</span>
-            </a>
+            <div class="nav-link d-flex align-items-stretch justify-content-between p-0 {% if 'categorias' in request.resolver_match.url_name %}active{% endif %}">
+                <a class="text-decoration-none flex-grow-1 px-3 py-2 text-reset d-flex align-items-center" href="{% url 'categorias.index' %}">
+                    <span><i class="bi bi-tags me-2"></i> Categorías</span>
+                </a>
+                <div class="px-3 d-flex align-items-center submenu-toggle dropdown-toggle" style="cursor: pointer;"></div>
+            </div>
             <ul class="submenu list-unstyled ms-4">
                 <li><a class="nav-link small" href="{% url 'categorias.index' %}">➤ Gestión de Categorías</a></li>
                 {% if user.rol == 'ADMIN' %}
@@ -40,9 +47,12 @@
 
         <!-- PROVEEDORES -->
         <li class="nav-item mb-2">
-            <a class="nav-link d-flex align-items-center justify-content-between dropdown-toggle" href="#">
-                <span><i class="bi bi-buildings me-2"></i> Proveedores</span>
-            </a>
+            <div class="nav-link d-flex align-items-stretch justify-content-between p-0 {% if 'proveedores' in request.resolver_match.url_name %}active{% endif %}">
+                <a class="text-decoration-none flex-grow-1 px-3 py-2 text-reset d-flex align-items-center" href="{% url 'proveedores.index' %}">
+                    <span><i class="bi bi-buildings me-2"></i> Proveedores</span>
+                </a>
+                <div class="px-3 d-flex align-items-center submenu-toggle dropdown-toggle" style="cursor: pointer;"></div>
+            </div>
             <ul class="submenu list-unstyled ms-4">
                 <li><a class="nav-link small" href="{% url 'proveedores.index' %}">➤ Lista de Proveedores</a></li>
                 {% if user.rol == 'ADMIN' %}
@@ -52,9 +62,12 @@
         </li>
         <!-- CLIENTES -->
         <li class="nav-item mb-2">
-            <a class="nav-link d-flex align-items-center justify-content-between dropdown-toggle" href="#">
-                <span><i class="bi bi-person-lines-fill me-2"></i> Clientes</span>
-            </a>
+            <div class="nav-link d-flex align-items-stretch justify-content-between p-0 {% if 'clientes' in request.resolver_match.url_name %}active{% endif %}">
+                <a class="text-decoration-none flex-grow-1 px-3 py-2 text-reset d-flex align-items-center" href="{% url 'clientes.index' %}">
+                    <span><i class="bi bi-person-lines-fill me-2"></i> Clientes</span>
+                </a>
+                <div class="px-3 d-flex align-items-center submenu-toggle dropdown-toggle" style="cursor: pointer;"></div>
+            </div>
             <ul class="submenu list-unstyled ms-4">
                 <li><a class="nav-link small" href="{% url 'clientes.index' %}">➤ Lista de Clientes</a></li>
                 {% if user.rol == 'ADMIN' or user.rol == 'VENDEDOR' %}
@@ -65,9 +78,12 @@
 
         <!-- MOVIMIENTOS -->
         <li class="nav-item mb-2">
-            <a class="nav-link d-flex align-items-center justify-content-between dropdown-toggle" href="#">
-                <span><i class="bi bi-arrow-left-right me-2"></i> Movimientos</span>
-            </a>
+            <div class="nav-link d-flex align-items-stretch justify-content-between p-0 {% if 'movimientos' in request.resolver_match.url_name %}active{% endif %}">
+                <a class="text-decoration-none flex-grow-1 px-3 py-2 text-reset d-flex align-items-center" href="{% url 'movimientos.index' %}">
+                    <span><i class="bi bi-arrow-left-right me-2"></i> Movimientos</span>
+                </a>
+                <div class="px-3 d-flex align-items-center submenu-toggle dropdown-toggle" style="cursor: pointer;"></div>
+            </div>
             <ul class="submenu list-unstyled ms-4">
                 <li><a class="nav-link small" href="{% url 'movimientos.index' %}">➤ Historial de Movimientos</a></li>
                 {% if user.rol == 'ADMIN' or user.rol == 'BODEGUERO' %}
@@ -78,9 +94,12 @@
 
         <!-- PEDIDOS -->
         <li class="nav-item mb-2">
-            <a class="nav-link d-flex align-items-center justify-content-between dropdown-toggle" href="#">
-                <span><i class="bi bi-cart3 me-2"></i> Pedidos</span>
-            </a>
+            <div class="nav-link d-flex align-items-stretch justify-content-between p-0 {% if 'pedidos' in request.resolver_match.url_name %}active{% endif %}">
+                <a class="text-decoration-none flex-grow-1 px-3 py-2 text-reset d-flex align-items-center" href="{% url 'pedidos.index' %}">
+                    <span><i class="bi bi-cart3 me-2"></i> Pedidos</span>
+                </a>
+                <div class="px-3 d-flex align-items-center submenu-toggle dropdown-toggle" style="cursor: pointer;"></div>
+            </div>
             <ul class="submenu list-unstyled ms-4">
                 <li><a class="nav-link small" href="{% url 'pedidos.index' %}">➤ Historial de Pedidos</a></li>
                 {% if user.rol == 'ADMIN' or user.rol == 'VENDEDOR' %}
@@ -92,7 +111,8 @@
         {% if user.rol == 'ADMIN' %}
         <!-- GESTIÓN DE USUARIOS -->
         <li class="nav-item mb-2">
-            <a class="nav-link d-flex align-items-center {% if request.resolver_match.url_name == 'usuarios.index' %}active{% endif %}" href="{% url 'usuarios.index' %}">
+            <a class="nav-link d-flex align-items-center {% if request.resolver_match.url_name == 'usuarios.index' %}active{% endif %}"
+                href="{% url 'usuarios.index' %}">
                 <i class="bi bi-person-gear me-2"></i> Gestión de Usuarios
             </a>
         </li>
@@ -111,9 +131,30 @@
 </div>
 
 <style>
-.nav-link { color: rgba(255,255,255,0.7); transition: 0.3s; }
-.nav-link:hover { color: #fff; background: rgba(255,255,255,0.1); border-radius: 8px; }
-.nav-link.active { color: #fff; background: #0d6efd; border-radius: 8px; }
-.submenu .nav-link { font-size: 0.85rem; padding-top: 4px; padding-bottom: 4px; }
-.opacity-50 { cursor: not-allowed; }
+    .nav-link {
+        color: rgba(255, 255, 255, 0.7);
+        transition: 0.3s;
+    }
+
+    .nav-link:hover {
+        color: #fff;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 8px;
+    }
+
+    .nav-link.active {
+        color: #fff;
+        background: #0d6efd;
+        border-radius: 8px;
+    }
+
+    .submenu .nav-link {
+        font-size: 0.85rem;
+        padding-top: 4px;
+        padding-bottom: 4px;
+    }
+
+    .opacity-50 {
+        cursor: not-allowed;
+    }
 </style>
