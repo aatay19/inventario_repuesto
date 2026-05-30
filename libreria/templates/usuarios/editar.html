@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+
+{% block title %}Editar Usuario{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-white py-3">
+                <h4 class="mb-0 text-primary fw-bold"><i class="bi bi-pencil-square me-2"></i>Editar Usuario: {{ usuario_edit.username }}</h4>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    {% csrf_token %}
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Usuario (Login):</label>
+                            <input type="text" class="form-control" value="{{ usuario_edit.username }}" disabled readonly>
+                            <div class="form-text">El nombre de usuario no puede cambiar.</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Rol:</label>
+                            <select name="rol" class="form-select" required>
+                                <option value="VENDEDOR" {% if usuario_edit.rol == 'VENDEDOR' %}selected{% endif %}>Vendedor</option>
+                                <option value="BODEGUERO" {% if usuario_edit.rol == 'BODEGUERO' %}selected{% endif %}>Bodeguero</option>
+                                <option value="ADMIN" {% if usuario_edit.rol == 'ADMIN' %}selected{% endif %}>Administrador</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Nombre:</label>
+                            <input type="text" name="first_name" class="form-control" value="{{ usuario_edit.first_name }}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Apellido:</label>
+                            <input type="text" name="last_name" class="form-control" value="{{ usuario_edit.last_name }}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Email:</label>
+                            <input type="email" name="email" class="form-control" value="{{ usuario_edit.email }}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Nueva Contraseña <small class="text-muted">(Opcional)</small>:</label>
+                            <input type="password" name="password" class="form-control" placeholder="Dejar en blanco para no cambiar">
+                        </div>
+                    </div>
+                    <div class="d-flex justify-content-between mt-4 border-top pt-3">
+                        <a href="{% url 'usuarios.index' %}" class="btn btn-light border"><i class="bi bi-x-circle me-1"></i> Cancelar</a>
+                        <button type="submit" class="btn btn-warning px-4 text-dark fw-bold"><i class="bi bi-check-lg me-1"></i> Actualizar Usuario</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

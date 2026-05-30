@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+
+{% block title %}Movimientos de Inventario{% endblock %}
+
+{% block content %}
+<div class="card shadow-sm border-0">
+    <div class="card-header bg-white d-flex justify-content-between align-items-center py-3">
+        <h4 class="mb-0 text-primary fw-bold"><i class="bi bi-arrow-left-right me-2"></i>Historial de Movimientos</h4>
+        <a href="{% url 'movimientos_crear' %}" class="btn btn-primary d-flex align-items-center text-white">
+            <i class="bi bi-plus-lg me-2"></i> Registrar Movimiento Manual
+        </a>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-light text-secondary small text-uppercase">
+                    <tr>
+                        <th class="border-0">Fecha / Hora</th>
+                        <th class="border-0">Producto</th>
+                        <th class="border-0">Tipo</th>
+                        <th class="border-0">Cantidad</th>
+                        <th class="border-0">Referencia</th>
+                        <th class="border-0">Usuario</th>
+                        <th class="border-0 text-center">Detalle</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for m in movimientos %}
+                    <tr>
+                        <td>{{ m.fecha_hora|date:"d/m/Y H:i" }}</td>
+                        <td class="fw-bold">
+                            {% if m.producto %}
+                                {{ m.producto.nombre }}
+                            {% else %}
+                                {{ m.producto_nombre_historico|default:"Producto" }} <span class="text-danger">(Producto Eliminado)</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <span
+                                class="badge {% if m.tipo_movimiento == 'ENTRADA' %}bg-success{% elif m.tipo_movimiento == 'SALIDA' %}bg-danger{% elif m.tipo_movimiento == 'AJUSTE' %}bg-info{% else %}bg-secondary{% endif %}">
+                                {{ m.get_tipo_movimiento_display }}
+                            </span>
+                        </td>
+                        <td class="fw-bold">{{ m.cantidad }}</td>
+                        <td class="small">{{ m.referencia|default:"-" }}</td>
+                        <td class="small text-muted">{{ m.usuario.username }}</td>
+                        <td class="text-center">
+                            <a href="{% url 'movimientos.detalle' m.id %}" class="btn btn-outline-secondary btn-sm" title="Detalle">
+                                <i class="bi bi-info-circle"></i>
+                            </a>
+                            <a href="{% url 'movimientos.editar' m.id %}" class="btn btn-outline-primary btn-sm ms-1" title="Editar">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="text-center py-5 text-muted">No hay movimientos registrados.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{% if request.GET.print %}
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        Swal.fire({
+            title: '¡Movimiento Registrado!',
+            text: 'El movimiento se ha guardado correctamente. ¿Deseas imprimir el comprobante (Ticket)?',
+            icon: 'success',
+            showCancelButton: true,
+            confirmButtonColor: '#0d6efd',
+            cancelButtonColor: '#6c757d',
+            confirmButtonText: '<i class="bi bi-printer"></i> Imprimir Comprobante',
+            cancelButtonText: 'Cerrar'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                const url = new URL(window.location);
+                url.searchParams.delete('print');
+                window.history.replaceState({}, document.title, url);
+                // Open print window in a new browser tab
+                window.open("{% url 'movimientos.ticket' request.GET.print %}", "_blank", "width=400,height=600");
+            } else {
+                const url = new URL(window.location);
+                url.searchParams.delete('print');
+                window.history.replaceState({}, document.title, url);
+            }
+        });
+    });
+</script>
+{% endif %}
+{% endblock %}

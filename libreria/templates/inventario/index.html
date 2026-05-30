@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+
+{% block title %}Inventario - Gestión{% endblock %}
+
+{% block content %}
+<div class="card shadow-sm border-0">
+    <div class="card-header bg-white d-flex justify-content-between align-items-center py-3">
+        <h4 class="mb-0 text-primary fw-bold"><i class="bi bi-box-seam me-2"></i>Gestión de Inventario</h4>
+        <a href="{% url 'inventario.crear' %}" class="btn btn-primary d-flex align-items-center">
+            <i class="bi bi-plus-lg me-2"></i> Nuevo Producto
+        </a>
+    </div>
+    <div class="card-body">
+        <!-- Filtros y Búsqueda -->
+        <form method="GET" class="row g-3 mb-4">
+            <div class="col-md-6 col-lg-8">
+                <div class="input-group">
+                    <span class="input-group-text bg-light border-end-0"><i class="bi bi-search"></i></span>
+                    <input type="text" name="q" class="form-control border-start-0 bg-light" placeholder="Buscar por nombre, SKU o marca..." value="{{ q }}">
+                    <button class="btn btn-outline-primary" type="submit">Buscar</button>
+                    {% if q %}
+                        <a href="{% url 'inventario.index' %}" class="btn btn-outline-secondary">Limpiar</a>
+                    {% endif %}
+                </div>
+            </div>
+        </form>
+
+        <!-- Tabla de Productos -->
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-light text-secondary small text-uppercase fw-bold">
+                    <tr>
+                        <th class="border-0">SKU</th>
+                        <th class="border-0">Producto</th>
+                        <th class="border-0">Categoría</th>
+                        <th class="border-0">Marca</th>
+                        <th class="border-0 text-center">Stock</th>
+                        <th class="border-0 text-end">Precio Venta</th>
+                        <th class="border-0 text-center">Ubicación</th>
+                        <th class="border-0 text-center">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for producto in productos %}
+                    <tr>
+                        <td class="fw-bold">{{ producto.sku }}</td>
+                        <td>
+                            <div class="fw-bold text-dark">{{ producto.nombre }}</div>
+                            <div class="small text-muted text-truncate" style="max-width: 200px;">{{ producto.descripcion|default:"" }}</div>
+                        </td>
+                        <td><span class="badge bg-light text-dark border">{{ producto.categoria.nombre }}</span></td>
+                        <td>{{ producto.marca|default:"-" }}</td>
+                        <td class="text-center">
+                            <span class="badge {% if producto.stock_actual <= producto.stock_minimo %}bg-danger{% else %}bg-success{% endif %} rounded-pill">
+                                {{ producto.stock_actual }}
+                            </span>
+                            {% if producto.stock_actual <= producto.stock_minimo %}
+                                <div class="small text-danger mt-1" style="font-size: 0.7rem;">Stock Bajo</div>
+                            {% endif %}
+                        </td>
+                        <td class="text-end fw-bold text-primary">
+                            $ {{ producto.precio_venta|floatformat:2 }}
+                        </td>
+                        <td class="text-center small">{{ producto.ubicacion_bodega|default:"-" }}</td>
+                        <td class="text-center">
+                            <div class="btn-group shadow-sm">
+                                <a href="{% url 'inventario.editar' producto.id %}" class="btn btn-outline-primary btn-sm" title="Editar">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                <a href="{% url 'inventario.eliminar' producto.id %}" class="btn btn-outline-danger btn-sm" title="Eliminar">
+                                    <i class="bi bi-trash"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="8" class="text-center py-5 text-muted">
+                            <i class="bi bi-inbox fs-1 d-block mb-2"></i>
+                            No se encontraron productos en el inventario.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

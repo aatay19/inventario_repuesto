@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block title %}Inicio{% endblock %}
+{% block content %}
+{% load static %}
+<!-- FontAwesome para iconos local -->
+<link rel="stylesheet" href="{% static 'css/all.min.css' %}">
+
+<div class="container mt-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold text-dark">Dashboard General</h2>
+        <span class="text-muted"><i class="far fa-calendar-alt me-1"></i> {% now "d F Y" %}</span>
+    </div>
+
+    <!-- ======= ALERTAS DE STOCK BAJO ======= -->
+    {% if num_bajo_stock > 0 %}
+    <div class="alert alert-warning shadow-sm border-start border-warning border-5 mb-4 d-flex align-items-center" role="alert">
+        <div class="pe-3">
+            <i class="fas fa-exclamation-triangle fa-2x text-warning"></i>
+        </div>
+        <div class="flex-grow-1">
+            <h5 class="alert-heading mb-1 fw-bold">Alerta de Reposición</h5>
+            <p class="mb-0">
+                Se han detectado <strong>{{ num_bajo_stock }}</strong> productos por debajo de su nivel mínimo permitido. 
+                <a href="{% url 'inventario.index' %}" class="fw-bold text-dark ms-2">Ver detalles <i class="fas fa-arrow-right small"></i></a>
+            </p>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    {% endif %}
+
+    <!-- ======= CARDS PRINCIPALES ======= -->
+    <div class="row g-4 mb-4 text-center">
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm p-3">
+                <h6 class="text-muted text-uppercase small">Productos</h6>
+                <h2 class="fw-bold mb-0 text-primary">{{ total_productos }}</h2>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm p-3">
+                <h6 class="text-muted text-uppercase small">Pedidos</h6>
+                <h2 class="fw-bold mb-0 text-success">{{ total_pedidos }}</h2>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm p-3">
+                <h6 class="text-muted text-uppercase small">Clientes</h6>
+                <h2 class="fw-bold mb-0 text-info">{{ total_clientes }}</h2>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm p-3">
+                <h6 class="text-muted text-uppercase small">Proveedores</h6>
+                <h2 class="fw-bold mb-0 text-warning">{{ total_proveedores }}</h2>
+            </div>
+        </div>
+    </div>
+
+    <!-- ======= TABLA DE ÚLTIMOS MOVIMIENTOS ======= -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card p-4 shadow-sm border-0">
+                <h5 class="mb-3 fw-bold text-primary"><i class="fas fa-history me-2"></i>Últimos Movimientos</h5>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th scope="col">Fecha</th>
+                                <th scope="col">Producto</th>
+                                <th scope="col">Tipo</th>
+                                <th scope="col">Cantidad</th>
+                                <th scope="col">Usuario</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for mov in ultimos_movimientos %}
+                            <tr>
+                                <td>{{ mov.fecha_hora|date:"d/m/Y H:i" }}</td>
+                                <td class="fw-bold">{{ mov.producto.nombre }}</td>
+                                <td>
+                                    <span class="badge {% if mov.tipo_movimiento == 'ENTRADA' %}bg-success{% elif mov.tipo_movimiento == 'SALIDA' %}bg-danger{% else %}bg-info{% endif %}">
+                                        {{ mov.get_tipo_movimiento_display }}
+                                    </span>
+                                </td>
+                                <td>{{ mov.cantidad }}</td>
+                                <td>{{ mov.usuario.username }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="5" class="text-center text-muted py-4">No hay movimientos registrados.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

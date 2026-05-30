@@ -1,0 +1,33 @@
+# Python / Django
+__pycache__/
+*.py[cod]
+*$py.class
+*.sqlite3
+db.sqlite3
+db - copia.sqlite3
+*.log
+
+# Entornos virtuales
+venv/
+.env/
+env/
+.venv/
+ENV/
+env.bak/
+venv.bak/
+
+# Compilados de PyInstaller / Ejecutables
+build/
+dist/
+*.spec
+
+# Archivos estáticos de Django generados
+staticfiles/
+
+# Archivos del sistema operativo y editores
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo

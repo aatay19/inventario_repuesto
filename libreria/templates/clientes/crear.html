@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+
+{% block title %}Nuevo Cliente{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-white py-3">
+                <h4 class="mb-0 text-primary fw-bold"><i class="bi bi-person-plus me-2"></i>Registrar Cliente</h4>
+            </div>
+            <div class="card-body p-4">
+                <form method="POST">
+                    {% csrf_token %}
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label class="form-label fw-bold">Nombre Completo</label>
+                            {{ form.nombre_completo }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Identificación (DNI/CI/RUC)</label>
+                            {{ form.identificacion }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Teléfono</label>
+                            {{ form.telefono }}
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-bold">Correo Electrónico</label>
+                            {{ form.email }}
+                        </div>
+                    </div>
+                    <div class="mt-4 pt-3 border-top d-flex justify-content-end gap-2">
+                        <a href="{% url 'clientes.index' %}" class="btn btn-light px-4">Cancelar</a>
+                        <button type="submit" class="btn btn-primary px-4">Guardar Cliente</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

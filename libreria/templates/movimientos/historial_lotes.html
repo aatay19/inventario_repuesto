@@ -1,0 +1,200 @@
+{% extends "base.html" %}
+{% block title %}{{ titulo }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold"><i class="bi bi-clock-history me-2 text-primary"></i>{{ titulo }}</h2>
+        <div>
+            {% if user.perfilusuario.rol|lower != 'consulta' %}
+                {% if tipo == 'ENTRADA' %}
+                    <a href="{% url 'compras.index' %}" class="btn btn-success"><i class="bi bi-plus-lg me-2"></i>Nuevo Pedido</a>
+                {% else %}
+                    <a href="{% url 'movimientos.salida' %}" class="btn btn-danger"><i class="bi bi-dash-lg me-2"></i>Nueva Salida Masiva</a>
+                {% endif %}
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Buscador -->
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-body">
+            <form method="get" class="row g-3">
+                <div class="col-md-10">
+                    <div class="input-group">
+                        <span class="input-group-text bg-white"><i class="bi bi-search text-muted"></i></span>
+                        <input type="text" name="q" value="{{ q }}" class="form-control border-start-0" 
+                               placeholder="Buscar por proveedor o producto dentro de los lotes...">
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-primary w-100">Buscar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    {% if page_obj %}
+        {% for lote in page_obj %}
+            <div class="card shadow-sm border-0 mb-4 overflow-hidden">
+                <div class="card-header {% if tipo == 'ENTRADA' %}bg-success{% else %}bg-danger{% endif %} text-white py-3">
+                    <div class="row align-items-center">
+                        <div class="col-md-6">
+                            <h5 class="mb-0 fw-bold">
+                                <i class="bi {% if tipo == 'ENTRADA' %}bi-receipt{% else %}bi-truck{% endif %} me-2"></i>
+                                Transacción: {{ lote.info.fecha_movimiento|date:"d/m/Y H:i:s" }}
+                            </h5>
+                        </div>
+                        <div class="col-md-6 text-md-end text-white-50 small">
+                            Lote ID: {{ lote.info.fecha_movimiento|date:"His" }}-{{ lote.info.proveedor__rif|default:"0" }}
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body bg-light border-bottom">
+                    <div class="row align-items-center">
+                        <div class="col-xl-3 col-md-12 mb-2 mb-xl-0">
+                            <span class="text-muted small d-block">Proveedor / Destinatario:</span>
+                            <span class="fw-bold">{{ lote.info.proveedor__razonsocial }}</span>
+                            <small class="text-muted d-block">{{ lote.info.proveedor__rif }}</small>
+                        </div>
+                        <div class="col-xl-3 col-md-12 mb-2 mb-xl-0">
+                            <span class="text-muted small d-block">Resumen de Carga:</span>
+                            <span class="badge bg-white text-dark border">{{ lote.info.total_items }} Productos</span>
+                            <span class="badge bg-white text-dark border">{{ lote.info.total_unidades }} Unidades Totales</span>
+                        </div>
+                        <div class="col-xl-6 col-md-12 text-md-end d-flex flex-wrap justify-content-xl-end gap-2 mt-2 mt-xl-0">
+                            {% if user.perfilusuario.rol|lower != 'consulta' %}
+                            <a href="{% url 'movimientos.lote_editar' lote.info.codigo_lote %}" 
+                               class="btn btn-outline-primary shadow-sm rounded-pill px-3 text-nowrap" title="Edición Masiva">
+                                <i class="bi bi-pencil-square fs-6 me-1"></i> Editar
+                            </a>
+                            {% endif %}
+                            <a href="{% url 'movimientos.exportar_lote_pdf' %}?lote={{ lote.info.codigo_lote }}&fecha={{ lote.info.fecha_movimiento|date:'Y-m-d H:i:s.u' }}&prov={{ lote.info.proveedor__razonsocial }}&tipo={{ tipo }}" 
+                               class="btn btn-outline-danger shadow-sm rounded-pill px-3 text-nowrap" target="_blank" title="Comprobante PDF">
+                                <i class="bi bi-file-earmark-pdf-fill fs-6 me-1"></i> PDF
+                            </a>
+                            {% if user.perfilusuario.rol|lower != 'consulta' %}
+                            <form action="{% url 'movimientos.lote_eliminar' %}" method="post" class="d-inline" onsubmit="return confirm('¿Está seguro de eliminar TODO este lote? Se revertirá el stock de todos sus productos y no se puede deshacer.');">
+                                {% csrf_token %}
+                                <input type="hidden" name="lote_id" value="{{ lote.info.codigo_lote }}">
+                                <input type="hidden" name="fecha" value="{{ lote.info.fecha_movimiento|date:'Y-m-d H:i:s' }}">
+                                <input type="hidden" name="prov" value="{{ lote.info.proveedor__razonsocial }}">
+                                <input type="hidden" name="tipo" value="{{ tipo }}">
+                                <button type="submit" class="btn btn-danger shadow-sm rounded-pill px-3 text-nowrap" title="Eliminar Lote Completo">
+                                    <i class="bi bi-trash3-fill fs-6 me-1"></i> Eliminar
+                                </button>
+                            </form>
+                            {% endif %}
+                            <button class="btn btn-outline-secondary rounded-pill px-3 text-nowrap" type="button" data-bs-toggle="collapse" 
+                                    data-bs-target="#detalle-{{ forloop.counter }}" aria-expanded="false" title="Ver Detalles">
+                                <i class="bi bi-list-ul fs-6 me-1"></i> Detalles
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="collapse show" id="detalle-{{ forloop.counter }}">
+                    <div class="table-responsive">
+                        <table class="table table-sm table-hover mb-0 align-middle">
+                            <thead class="table-light">
+                                <tr class="small text-muted text-uppercase">
+                                    <th class="ps-4">Producto</th>
+                                    <th class="text-center">Total Unid.</th>
+                                    <th class="text-center">Cant. Pedido</th>
+                                    <th>Unidad</th>
+                                    <th class="text-end pe-4">{% if user.perfilusuario.rol|lower != 'consulta' %}Acciones{% endif %}</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in lote.detalles %}
+                                <tr>
+                                    <td class="ps-4">
+                                        <div class="fw-bold">{{ item.producto.nombre_producto }}</div>
+                                        <div class="x-small text-muted">{{ item.producto.codigo_producto }}</div>
+                                    </td>
+                                    <td class="text-center fw-bold {% if tipo == 'ENTRADA' %}text-success{% else %}text-danger{% endif %}">
+                                        {{ item.cantidad }}
+                                    </td>
+                                    <td class="text-center">
+                                        {{ item.cantidad_empaques }}
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-light text-dark border font-monospace">{{ item.unidad_empaque }}</span>
+                                    </td>
+                                    <td class="text-end pe-4">
+                                        {% if user.perfilusuario.rol|lower != 'consulta' %}
+                                        <div class="d-flex justify-content-end gap-2">
+                                            <a href="{% url 'movimientos.editar' item.id_movimiento %}" 
+                                               class="btn btn-outline-primary rounded-circle d-flex align-items-center justify-content-center shadow-sm hover-elevate border-2" 
+                                               style="width: 38px; height: 38px; transition: all 0.2s;" title="Editar">
+                                                <i class="bi bi-pencil-fill fs-6"></i>
+                                            </a>
+                                            <a href="{% url 'movimientos.eliminar' item.id_movimiento %}" 
+                                               class="btn btn-outline-danger rounded-circle d-flex align-items-center justify-content-center shadow-sm hover-elevate border-2" 
+                                               style="width: 38px; height: 38px; transition: all 0.2s;" title="Eliminar">
+                                                <i class="bi bi-trash3-fill fs-6"></i>
+                                            </a>
+                                        </div>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+
+        <!-- Paginación -->
+        <nav aria-label="Paginación" class="mt-4">
+            <ul class="pagination justify-content-center">
+                {% if page_obj.has_previous %}
+                    <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if q %}&q={{ q }}{% endif %}">Anterior</a></li>
+                {% endif %}
+                <li class="page-item active"><span class="page-link">{{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span></li>
+                {% if page_obj.has_next %}
+                    <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}{% if q %}&q={{ q }}{% endif %}">Siguiente</a></li>
+                {% endif %}
+            </ul>
+        </nav>
+
+    {% else %}
+        <div class="text-center py-5">
+            <i class="bi bi-folder2-open text-muted mb-3" style="font-size: 4rem;"></i>
+            <p class="text-muted fs-5">No se encontraron registros en este historial.</p>
+        </div>
+    {% endif %}
+</div>
+
+<style>
+    .x-small { font-size: 0.75rem; }
+    .hover-elevate { transition: all 0.2s ease-in-out; }
+    .hover-elevate:hover { transform: translateY(-3px); box-shadow: 0 .5rem 1rem rgba(0,0,0,.15)!important; }
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        {% if ultimo_pdf_params %}
+        Swal.fire({
+            title: '¡Operación Exitosa!',
+            text: "¿Desea descargar el comprobante en PDF ahora?",
+            icon: 'success',
+            showCancelButton: true,
+            confirmButtonColor: '#d33',
+            cancelButtonColor: '#3085d6',
+            confirmButtonText: '<i class="bi bi-file-earmark-pdf me-2"></i>Descargar PDF',
+            cancelButtonText: 'Cerrar'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                const url = "{% url 'movimientos.exportar_lote_pdf' %}" + 
+                            "?lote={{ ultimo_pdf_params.lote }}" +
+                            "&fecha={{ ultimo_pdf_params.fecha }}" +
+                            "&prov={{ ultimo_pdf_params.prov }}" +
+                            "&tipo={{ tipo }}";
+                window.open(url, '_blank');
+            }
+        });
+        {% endif %}
+    });
+</script>
+{% endblock %}

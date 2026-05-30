@@ -1,0 +1,116 @@
+{% extends 'base.html' %}
+
+{% block title %}Detalle de Pedido #{{ pedido.id }}{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-10 mx-auto">
+        <div class="card shadow-sm border-0 mb-4">
+            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                <h4 class="mb-0 text-primary fw-bold">Pedido #{{ pedido.id }}</h4>
+                <div>
+                    <a href="{% url 'pedidos.ticket' pedido.id %}" target="_blank" class="btn btn-outline-secondary me-2">
+                        <i class="bi bi-printer me-2"></i> Imprimir
+                    </a>
+                    <a href="{% url 'pedidos.index' %}" class="btn btn-light">Volver</a>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="row mb-4">
+                    <div class="col-md-4">
+                        <h6 class="text-muted text-uppercase small fw-bold">Proveedor</h6>
+                        <p class="fs-5 mb-0">{{ pedido.proveedor.nombre_empresa }}</p>
+                        <small class="text-muted">Contacto: {{ pedido.proveedor.contacto_nombre }}</small>
+                    </div>
+                    <div class="col-md-3">
+                        <h6 class="text-muted text-uppercase small fw-bold">Fecha</h6>
+                        <p class="fs-5">{{ pedido.fecha|date:"d/m/Y" }}</p>
+                    </div>
+                    <div class="col-md-3">
+                        <h6 class="text-muted text-uppercase small fw-bold">Responsable</h6>
+                        <p class="fs-5">{{ pedido.usuario.username }}</p>
+                    </div>
+                    <div class="col-md-2 text-md-end">
+                        <h6 class="text-muted text-uppercase small fw-bold">Estado</h6>
+                        <div class="dropdown">
+                            <button
+                                class="btn dropdown-toggle fw-bold p-0 border-0 {% if pedido.estado == 'COMPLETADO' %}text-success{% elif pedido.estado == 'PENDIENTE' %}text-warning{% else %}text-danger{% endif %} fs-5 text-uppercase"
+                                type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                {{ pedido.get_estado_display }}
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end shadow-sm" style="font-size: 0.85rem;">
+                                <li><a class="dropdown-item fw-bold text-warning"
+                                        href="{% url 'pedidos.cambiar_estado' pedido.id 'PENDIENTE' %}?back=detalle"><i
+                                            class="bi bi-clock me-2"></i>Pendiente</a></li>
+                                <li><a class="dropdown-item fw-bold text-info"
+                                        href="{% url 'pedidos.cambiar_estado' pedido.id 'INCOMPLETO' %}?back=detalle"><i
+                                            class="bi bi-exclamation-circle me-2"></i>Incompleto</a></li>
+                                <li><a class="dropdown-item fw-bold text-success"
+                                        href="{% url 'pedidos.cambiar_estado' pedido.id 'COMPLETADO' %}?back=detalle"><i
+                                            class="bi bi-check-circle me-2"></i>Completado</a></li>
+                                <li><a class="dropdown-item fw-bold text-danger"
+                                        href="{% url 'pedidos.cambiar_estado' pedido.id 'CANCELADO' %}?back=detalle"><i
+                                            class="bi bi-x-circle me-2"></i>Cancelado</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                {% if pedido.nota_incompleto %}
+                <div class="alert alert-warning border-0 shadow-sm mb-4">
+                    <h6 class="fw-bold mb-1"><i class="bi bi-exclamation-triangle-fill me-2"></i>Nota de Pedido
+                        Incompleto:</h6>
+                    <p class="mb-0">{{ pedido.nota_incompleto }}</p>
+                </div>
+                {% endif %}
+
+                <div class="table-responsive">
+                    <table class="table table-bordered">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Producto</th>
+                                <th class="text-center">Cantidad</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for d in pedido.detalles.all %}
+                            <tr>
+                                <td>
+                                    <div class="fw-bold">{{ d.producto.nombre }}</div>
+                                    <small class="text-muted">SKU: {{ d.producto.sku }}</small>
+                                </td>
+                                <td class="text-center">{{ d.cantidad }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    @media print {
+        @page {
+            margin: 0;
+        }
+        .sidebar,
+        #toggleSidebar,
+        .navbar,
+        .btn {
+            display: none !important;
+        }
+
+        .main-content {
+            margin-left: 0 !important;
+            padding: 0 !important;
+        }
+
+        .card {
+            border: none !important;
+            box-shadow: none !important;
+        }
+    }
+</style>
+{% endblock %}

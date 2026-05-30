@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+
+{% block title %}Eliminar Pedido #{{ pedido.id }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center mt-5">
+    <div class="col-md-6">
+        <div class="card shadow border-0">
+            <div class="card-body p-5 text-center">
+                <i class="bi bi-eraser-fill text-danger fs-1 mb-4"></i>
+                <h3 class="fw-bold mb-3">¿Anular / Borrar Pedido?</h3>
+                <p class="text-muted mb-4">
+                    Estás a punto de eliminar el registro del pedido <strong class="text-dark">#{{ pedido.id }}</strong>. 
+                </p>
+                <div class="alert alert-warning small text-start">
+                    <i class="bi bi-info-circle me-2"></i> 
+                    <strong>Nota:</strong> Esta acción borrará el historial de venta. Si deseas devolver los productos al stock, deberás registrar un movimiento de entrada manualmente.
+                </div>
+                <form method="POST">
+                    {% csrf_token %}
+                    <div class="d-flex justify-content-center gap-2 mt-4">
+                        <a href="{% url 'pedidos.index' %}" class="btn btn-light px-4 border">Regresar</a>
+                        <button type="submit" class="btn btn-danger px-4">Confirmar Eliminación</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

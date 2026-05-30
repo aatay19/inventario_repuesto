@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+
+{% block title %}Detalle de Movimiento #{{ movimiento.id }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                <h4 class="mb-0 text-primary fw-bold">Detalle de Movimiento #{{ movimiento.id }}</h4>
+                <div>
+                    <a href="{% url 'movimientos.ticket' movimiento.id %}" target="_blank" class="btn btn-outline-secondary me-2">
+                        <i class="bi bi-printer me-2"></i> Imprimir
+                    </a>
+                    <a href="{% url 'movimientos.index' %}" class="btn btn-light">Volver</a>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <h6 class="text-muted text-uppercase small fw-bold">Producto</h6>
+                        <p class="fs-5 mb-0">
+                            {% if movimiento.producto %}
+                                {{ movimiento.producto.nombre }}
+                            {% else %}
+                                {{ movimiento.producto_nombre_historico|default:"Producto" }} <span class="text-danger">(Producto Eliminado)</span>
+                            {% endif %}
+                        </p>
+                        <small class="text-muted">SKU: {% if movimiento.producto %}{{ movimiento.producto.sku }}{% else %}-{% endif %}</small>
+                    </div>
+                    <div class="col-md-6">
+                        <h6 class="text-muted text-uppercase small fw-bold">Tipo de Operación</h6>
+                        <span
+                            class="badge fs-6 {% if movimiento.tipo_movimiento == 'ENTRADA' %}bg-success{% elif movimiento.tipo_movimiento == 'SALIDA' %}bg-danger{% else %}bg-info{% endif %}">
+                            {{ movimiento.get_tipo_movimiento_display }}
+                        </span>
+                    </div>
+                    <div class="col-md-4">
+                        <h6 class="text-muted text-uppercase small fw-bold">Cantidad</h6>
+                        <p class="fs-4 fw-bold">{{ movimiento.cantidad }}</p>
+                    </div>
+                    <div class="col-md-4">
+                        <h6 class="text-muted text-uppercase small fw-bold">Fecha y Hora</h6>
+                        <p class="fs-5">{{ movimiento.fecha_hora|date:"d/m/Y H:i" }}</p>
+                    </div>
+                    <div class="col-md-4">
+                        <h6 class="text-muted text-uppercase small fw-bold">Registrado por</h6>
+                        <p class="fs-5">{{ movimiento.usuario.username }}</p>
+                    </div>
+                    <div class="col-12 border-top pt-3">
+                        <h6 class="text-muted text-uppercase small fw-bold">Referencia</h6>
+                        <p class="fs-6">{{ movimiento.referencia|default:"Sin referencia" }}</p>
+                    </div>
+                    <div class="col-12">
+                        <h6 class="text-muted text-uppercase small fw-bold">Observaciones</h6>
+                        <div class="p-3 bg-light rounded italic">
+                            {{ movimiento.observaciones|default:"Sin observaciones registradas." }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

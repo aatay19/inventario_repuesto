@@ -1,0 +1,152 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- CSS de Bootstrap -->
+    <link href="{% static 'css/bootstrap.min.css' %}" rel="stylesheet">
+    <title>{% block title %}Mi Inventario{% endblock %}</title>
+
+    <!-- Iconos locales offline -->
+    <link rel="stylesheet" href="{% static 'css/bootstrap-icons.css' %}">
+    <link rel="stylesheet" href="{% static 'css/all.min.css' %}">
+    <link href="{% static 'css/select2.min.css' %}" rel="stylesheet" />
+
+    <!-- Estilos personalizados -->
+    <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+
+    <!-- Favicon -->
+    <link rel="icon" href="{% static 'favicon.ico' %}" type="image/x-icon">
+</head>
+
+<body class="d-flex">
+
+    <!-- Sidebar -->
+    {% include 'includes/sidebar.html' %}
+
+    <!-- Contenido principal -->
+    <div class="main-content flex-grow-1">
+        
+        {% include 'includes/navbar.html' %}
+
+        <div class="container-fluid mt-4">
+            {% block content %}{% endblock %}
+        </div>
+
+    </div>
+
+    <!-- JS Bootstrap -->
+    <script src="{% static 'js/bootstrap.bundle.min.js' %}"></script>
+
+    <!-- jQuery & Select2 -->
+    <script src="{% static 'js/jquery.min.js' %}"></script>
+    <script src="{% static 'js/select2.min.js' %}"></script>
+
+    <!-- SweetAlert2 (Global para todo el proyecto) -->
+    <script src="{% static 'js/sweetalert2.all.min.js' %}"></script>
+
+    <script>
+        // Mostrar alertas de Django automáticamente
+        {% if messages %}
+            {% for message in messages %}
+                Swal.fire({
+                    title: "{% if message.tags == 'success' %}¡Éxito!{% elif message.tags == 'error' %}Error{% else %}Información{% endif %}",
+                    text: "{{ message }}",
+                    icon: "{% if message.tags == 'success' %}success{% elif message.tags == 'error' %}error{% elif message.tags == 'warning' %}warning{% else %}info{% endif %}",
+                    confirmButtonText: 'Aceptar',
+                    confirmButtonColor: '#0d6efd',
+                    timer: 4000
+                });
+            {% endfor %}
+        {% endif %}
+
+        // Función global para imprimir tickets silenciosamente a través de un iframe oculto
+        function imprimirTicket(url) {
+            var iframeExistente = document.getElementById('iframe-impresion-inventario');
+            if (iframeExistente) {
+                iframeExistente.parentNode.removeChild(iframeExistente);
+            }
+
+            var iframe = document.createElement('iframe');
+            iframe.id = 'iframe-impresion-inventario';
+            iframe.style.position = 'absolute';
+            iframe.style.width = '0px';
+            iframe.style.height = '0px';
+            iframe.style.border = 'none';
+            iframe.style.left = '-9999px';
+            iframe.style.top = '-9999px';
+            iframe.src = url;
+            document.body.appendChild(iframe);
+        }
+    </script>
+
+    <!-- Bloque para scripts adicionales de cada página -->
+    {% block scripts %}{% endblock %}
+
+</body>
+
+<script>
+// Abrir/cerrar submenus
+document.addEventListener("DOMContentLoaded", function () {
+    // Seleccionar todos los toggles
+    const dropdownToggles = document.querySelectorAll(".dropdown-toggle");
+
+    // 🔥 Al cargar la página, FORZAR que TODOS estén cerrados
+    dropdownToggles.forEach(toggle => {
+        toggle.classList.remove("open");
+        let menu = toggle.nextElementSibling;
+
+        if (menu && menu.classList.contains("submenu")) {
+            menu.style.display = "none"; // menú cerrado por defecto
+        }
+    });
+
+    // 🔥 Agregar funcionalidad de abrir/cerrar
+    dropdownToggles.forEach(toggle => {
+        toggle.addEventListener("click", function (e) {
+            e.preventDefault();
+
+            // Cerrar cualquier otro menú que esté abierto
+            dropdownToggles.forEach(otherToggle => {
+                if (otherToggle !== toggle) {
+                    otherToggle.classList.remove("open");
+                    let otherMenu = otherToggle.nextElementSibling;
+                    if (otherMenu && otherMenu.classList.contains("submenu")) {
+                        otherMenu.style.display = "none";
+                    }
+                }
+            });
+
+            // Alternar el menú clicado
+            toggle.classList.toggle("open");
+
+            let submenu = toggle.nextElementSibling;
+
+            if (submenu && submenu.classList.contains("submenu")) {
+                submenu.style.display = toggle.classList.contains("open")
+                    ? "block"
+                    : "none";
+            }
+        });
+    });
+});
+</script>
+<script>
+    // --- LÓGICA UNIFICADA PARA EL SIDEBAR ---
+    document.addEventListener("DOMContentLoaded", function () {
+        const toggleButton = document.getElementById('toggleSidebar');
+        const sidebar = document.getElementById('sidebar');
+        const body = document.body;
+        
+        toggleButton.addEventListener('click', function() {
+            if (window.innerWidth < 992) {
+                sidebar.classList.toggle('sidebar-open');
+            } else {
+                body.classList.toggle('sidebar-collapsed');
+            }
+        });
+    });
+</script>
+</html>

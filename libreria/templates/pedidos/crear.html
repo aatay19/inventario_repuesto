@@ -1,0 +1,187 @@
+{% extends 'base.html' %}
+
+{% block title %}Nuevo Pedido{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <form method="POST" id="pedido-form">
+            {% csrf_token %}
+            
+            <!-- Cabecera del Pedido -->
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                    <h4 class="mb-0 text-primary fw-bold"><i class="bi bi-cart-plus me-2"></i>Registrar Pedido</h4>
+                    <div class="d-flex gap-2">
+                        <a href="{% url 'pedidos.index' %}" class="btn btn-light">Cancelar</a>
+                        <button type="submit" class="btn btn-primary px-4 shadow-sm">
+                            <i class="bi bi-check2-circle me-2"></i> Finalizar Pedido
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small text-uppercase">Proveedor</label>
+                            {{ form.proveedor }}
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label fw-bold small text-uppercase">Fecha</label>
+                            {{ form.fecha }}
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label fw-bold small text-uppercase">Estado del Pedido</label>
+                            {{ form.estado }}
+                        </div>
+                        <div class="col-12 d-none" id="div_nota_incompleto">
+                            <label class="form-label fw-bold small text-uppercase">Nota / Observación (Opcional)</label>
+                            {{ form.nota_incompleto }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Detalle del Pedido -->
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-light py-2">
+                    <h6 class="mb-0 fw-bold text-secondary">Productos en el Pedido</h6>
+                </div>
+                <div class="card-body p-0">
+                    {{ formset.management_form }}
+                    <table class="table table-hover mb-0" id="formset-table">
+                        <thead class="table-light small">
+                            <tr>
+                                <th style="width: 60%">Producto</th>
+                                <th style="width: 20%">Cantidad</th>
+                                <th style="width: 10%">Acción</th>
+                            </tr>
+                        </thead>
+                        <tbody id="formset-container">
+                            {% for detail_form in formset %}
+                            <tr class="formset-row">
+                                <td>
+                                    {{ detail_form.id }}
+                                    {{ detail_form.producto }}
+                                    {% if detail_form.producto.errors %}
+                                        <div class="text-danger small">{{ detail_form.producto.errors }}</div>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {{ detail_form.cantidad }}
+                                    {% if detail_form.cantidad.errors %}
+                                        <div class="text-danger small">{{ detail_form.cantidad.errors }}</div>
+                                    {% endif %}
+                                </td>
+                                <td class="text-center">
+                                    {% if formset.can_delete %}
+                                        <div class="d-none">{{ detail_form.DELETE }}</div>
+                                        <button type="button" class="btn btn-outline-danger btn-sm remove-row">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                    <div class="p-3 bg-light border-top text-center">
+                        <button type="button" class="btn btn-outline-primary btn-sm" id="add-item">
+                            <i class="bi bi-plus-lg me-1"></i> Añadir otra fila
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Template para nueva fila (Hidden) -->
+<table class="d-none">
+    <tr id="empty-row-template">
+        <td>{{ formset.empty_form.producto }}</td>
+        <td>{{ formset.empty_form.cantidad }}</td>
+        <td class="text-center">
+            <button type="button" class="btn btn-outline-danger btn-sm remove-row">
+                <i class="bi bi-trash"></i>
+            </button>
+        </td>
+    </tr>
+</table>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const addBtn = document.getElementById('add-item');
+        const container = document.getElementById('formset-container');
+        const totalForms = document.getElementById('id_detalles-TOTAL_FORMS');
+        const emptyRow = document.getElementById('empty-row-template').innerHTML;
+
+        addBtn.addEventListener('click', function() {
+            const formNum = parseInt(totalForms.value);
+            const newRow = document.createElement('tr');
+            newRow.className = 'formset-row';
+            newRow.innerHTML = emptyRow.replace(/__prefix__/g, formNum);
+            container.appendChild(newRow);
+            totalForms.value = formNum + 1;
+        });
+
+        container.addEventListener('click', function(e) {
+            if (e.target.closest('.remove-row')) {
+                const row = e.target.closest('tr');
+                const rows = container.getElementsByClassName('formset-row');
+                if (rows.length > 1) {
+                    row.remove();
+                    // Nota: En un formset real de Django, si el objeto ya existe en DB, 
+                    // hay que marcar el checkbox DELETE. Como es creación, simplemente borramos el DOM.
+                } else {
+                    alert('Debe haber al menos un producto en el pedido.');
+                }
+            }
+        });
+    });
+</script>
+<script>
+    $(document).ready(function() {
+        // Inicializar select2 en el proveedor
+        $('#id_proveedor').select2({
+            placeholder: 'Buscar proveedor...',
+            allowClear: true,
+            width: '100%'
+        });
+
+        // Función para inicializar select2 en los productos
+        function initSelect2() {
+            $('.item-select').select2({
+                placeholder: 'Buscar producto...',
+                allowClear: true,
+                width: '100%'
+            });
+        }
+        
+        // Inicializar los que ya existen
+        initSelect2();
+
+        // En el de añadir nueva línea, necesitamos esperar un microsegundo y volver a llamar
+        document.getElementById('add-item').addEventListener('click', function() {
+            setTimeout(initSelect2, 100);
+        });
+
+        // Mostrar/ocultar nota si está incompleto
+        const estadoSelect = $('#id_estado');
+        const notaDiv = $('#div_nota_incompleto');
+        
+        function toggleNota() {
+            if (estadoSelect.val() === 'INCOMPLETO') {
+                notaDiv.removeClass('d-none');
+            } else {
+                notaDiv.addClass('d-none');
+            }
+        }
+        
+        estadoSelect.on('change', toggleNota);
+        toggleNota(); // Ejecutar al cargar
+    });
+</script>
+{% endblock %}

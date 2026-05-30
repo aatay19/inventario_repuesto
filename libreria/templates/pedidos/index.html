@@ -1,0 +1,105 @@
+{% extends 'base.html' %}
+
+{% block title %}Pedidos Historial{% endblock %}
+
+{% block content %}
+<div class="card shadow-sm border-0">
+    <div class="card-header bg-white d-flex justify-content-between align-items-center py-3">
+        <h4 class="mb-0 text-primary fw-bold"><i class="bi bi-cart3 me-2"></i>Historial de Pedidos</h4>
+        <a href="{% url 'pedidos.crear' %}" class="btn btn-primary d-flex align-items-center text-white">
+            <i class="bi bi-plus-lg me-2"></i> Nuevo Pedido
+        </a>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-light text-secondary small text-uppercase">
+                    <tr>
+                        <th class="border-0"># Pedido</th>
+                        <th class="border-0">Fecha</th>
+                        <th class="border-0">Proveedor</th>
+                        <th class="border-0">Responsable</th>
+                        <th class="border-0">Estado</th>
+                        <th class="border-0 text-center">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in pedidos %}
+                    <tr>
+                        <td class="fw-bold">#{{ p.id }}</td>
+                        <td>{{ p.fecha|date:"d/m/Y" }}</td>
+                        <td>{{ p.proveedor.nombre_empresa }}</td>
+                        <td class="small">{{ p.usuario.username }}</td>
+                        <td>
+                            <span
+                                class="badge {% if p.estado == 'COMPLETADO' %}bg-success{% elif p.estado == 'PENDIENTE' %}bg-warning text-dark{% else %}bg-danger{% endif %} text-uppercase">
+                                {{ p.get_estado_display }}
+                            </span>
+                        </td>
+                        <td class="text-center">
+                            <div class="d-flex align-items-center justify-content-center gap-1">
+                                <a href="{% url 'pedidos.detalle' p.id %}" class="btn btn-outline-info btn-sm"
+                                    title="Ver Detalle">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                                <select class="form-select form-select-sm"
+                                    style="width: auto; font-size: 0.75rem; padding: 0.2rem 1.8rem 0.2rem 0.5rem;"
+                                    onchange="if(this.value) window.location.href=this.value;" title="Cambiar Estado">
+                                    <option value="">Estado ▾</option>
+                                    <option value="{% url 'pedidos.cambiar_estado' p.id 'PENDIENTE' %}" {% if p.estado == 'PENDIENTE' %}disabled{% endif %}>⏳ Pendiente</option>
+                                    <option value="{% url 'pedidos.cambiar_estado' p.id 'INCOMPLETO' %}" {% if p.estado == 'INCOMPLETO' %}disabled{% endif %}>⚠ Incompleto</option>
+                                    <option value="{% url 'pedidos.cambiar_estado' p.id 'COMPLETADO' %}" {% if p.estado == 'COMPLETADO' %}disabled{% endif %}>✅ Completado</option>
+                                    <option value="{% url 'pedidos.cambiar_estado' p.id 'CANCELADO' %}" {% if p.estado == 'CANCELADO' %}disabled{% endif %}>❌ Cancelado</option>
+                                </select>
+                                <a href="{% url 'pedidos.eliminar' p.id %}" class="btn btn-outline-danger btn-sm"
+                                    title="Eliminar">
+                                    <i class="bi bi-trash"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="text-center py-5 text-muted">No hay pedidos registrados.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{% if request.GET.print %}
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        Swal.fire({
+            title: '¡Pedido Registrado!',
+            text: 'El pedido se ha guardado correctamente. ¿Deseas imprimir el formato PDF?',
+            icon: 'success',
+            showCancelButton: true,
+            confirmButtonColor: '#198754',
+            cancelButtonColor: '#6c757d',
+            confirmButtonText: '<i class="bi bi-printer"></i> Sí, Imprimir',
+            cancelButtonText: 'Cerrar'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                // Remove URL parameter without reloading
+                const url = new URL(window.location);
+                url.searchParams.delete('print');
+                window.history.replaceState({}, document.title, url);
+
+                // Open print window in a new browser tab
+                window.open("{% url 'pedidos.ticket' request.GET.print %}", "_blank");
+            } else {
+                // Remove URL parameter without reloading
+                const url = new URL(window.location);
+                url.searchParams.delete('print');
+                window.history.replaceState({}, document.title, url);
+            }
+        });
+    });
+</script>
+{% endif %}
+{% endblock %}
